@@ -1,0 +1,123 @@
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+// базовый абстрактный класс
+class Character {
+protected:
+    string name;
+    int health;
+    int level;
+public:
+    Character(const string& n, int h, int l)
+        : name(n), health(h), level(l) {}
+
+    virtual ~Character() {}
+
+    // чисто виртуальные методы
+    virtual void slash() = 0;
+    virtual void castSpell() = 0;
+    virtual void shoot() = 0;
+
+    virtual string getType() const = 0;
+
+    void printInfo() const {
+        cout << "=== " << name << " ===" << endl;
+        cout << "Тип: " << getType() << endl;
+        cout << "Здоровье: " << health << endl;
+        cout << "Уровень: " << level << endl;
+    }
+
+    void takeDamage(int d) {
+        health -= d;
+        if (health < 0) health = 0;
+        cout << name << " получил " << d << " урона, осталось " << health << endl;
+    }
+};
+
+// воин
+class Warrior : public Character {
+public:
+    Warrior(const string& n, int h, int l) : Character(n, h, l) {}
+
+    void slash() override {
+        cout << name << " рубит мечом!" << endl;
+    }
+
+    void castSpell() override {
+        cout << name << " не умеет колдовать" << endl;
+    }
+
+    void shoot() override {
+        cout << name << " не умеет стрелять" << endl;
+    }
+
+    string getType() const override { return "Воин"; }
+};
+
+// маг
+class Mage : public Character {
+public:
+    Mage(const string& n, int h, int l) : Character(n, h, l) {}
+
+    void slash() override {
+        cout << name << " не умеет рубить" << endl;
+    }
+
+    void castSpell() override {
+        cout << name << " кастует огненный шар!" << endl;
+    }
+
+    void shoot() override {
+        cout << name << " не умеет стрелять" << endl;
+    }
+
+    string getType() const override { return "Маг"; }
+};
+
+// лучник
+class Archer : public Character {
+public:
+    Archer(const string& n, int h, int l) : Character(n, h, l) {}
+
+    void slash() override {
+        cout << name << " не умеет рубить" << endl;
+    }
+
+    void castSpell() override {
+        cout << name << " не умеет колдовать" << endl;
+    }
+
+    void shoot() override {
+        cout << name << " стреляет из лука!" << endl;
+    }
+
+    string getType() const override { return "Лучник"; }
+};
+
+// демонстрация полиморфизма
+void testCharacter(Character* c) {
+    cout << "\n--- Проверка персонажа ---" << endl;
+    c->printInfo();
+    c->slash();
+    c->castSpell();
+    c->shoot();
+    c->takeDamage(30);
+}
+
+int main() {
+    setlocale(LC_ALL, "ru");
+
+    Warrior w("Артас", 120, 5);
+    Mage m("Джейна", 80, 6);
+    Archer a("Леголас", 90, 4);
+
+    vector<Character*> chars = {&w, &m, &a};
+
+    for (auto c : chars) {
+        testCharacter(c);
+    }
+
+    return 0;
+}
